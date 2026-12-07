@@ -1,0 +1,38 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: balcao
+      RABBITMQ_DEFAULT_PASS: balcao123
+    ports:
+      - "15672:15672"   # painel de gerenciamento (usuário: balcao / senha: balcao123)
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  producer:
+    build: ./producer
+    ports:
+      - "5000:5000"     # hub + API
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: balcao
+      RABBITMQ_PASS: balcao123
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  consumer:
+    build: ./consumer
+    environment:
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: balcao
+      RABBITMQ_PASS: balcao123
+      PROCESSING_DELAY: "2"   # segundos simulando o trabalho de triagem
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped

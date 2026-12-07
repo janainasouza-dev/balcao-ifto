@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Central do Estudante · IFTO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --paper-alt:#EEF3EF;
+    --card:#FFFFFF;
+    --white:#FFFFFF;
+    --ink:#0B3D24;
+    --ink-soft:#3E5A4A;
+    --ink-faint:#5C7568; /* contraste AA melhorado */
+    --accent-amber:#C21F2B;
+    --accent-amber-soft:#F7D6D8;
+    --accent-red:#8E1620;
+    --accent-red-soft:#F3C7CA;
+    --accent-teal:#0B3D24;
+    --accent-teal-soft:#DCEBE1;
+    --line:#CBD9D0;
+    --line-strong:#0B3D24;
+    --shadow: 0 1px 0 rgba(31,61,46,0.08);
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(1200px 500px at 10% -10%, rgba(11,61,36,0.06), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{ font-family:'Archivo', sans-serif; letter-spacing:-0.01em; margin:0; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+  button{ font-family:inherit; cursor:pointer; }
+  a{ color:inherit; }
+  button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--accent-amber); outline-offset:2px;
+  }
+
+  /* ===== Topbar ===== */
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 32px; border-bottom:2px solid var(--line-strong);
+    background:var(--white); gap:12px; flex-wrap:wrap;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand .mark{
+    width:36px; height:36px; border-radius:50%;
+    background:var(--ink); color:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Archivo',sans-serif; font-weight:900; font-size:15px;
+  }
+  .brand .name{ font-size:14px; font-weight:700; line-height:1.15; }
+  .brand .name span{ display:block; font-family:'IBM Plex Mono',monospace; font-weight:500; font-size:10.5px; color:var(--ink-faint); letter-spacing:.06em; text-transform:uppercase; margin-top:2px; }
+
+  .role-switch{
+    display:flex; border:1.5px solid var(--ink); border-radius:999px; overflow:hidden;
+    background:var(--white);
+  }
+  .role-switch button{
+    border:none; background:transparent; padding:8px 16px; font-size:12.5px; font-weight:600;
+    color:var(--ink-soft); transition:.15s;
+  }
+  .role-switch button.active{ background:var(--ink); color:var(--white); }
+
+  /* ===== Tabs ===== */
+  .tabs{
+    display:flex; gap:2px; padding:0 32px; background:var(--paper-alt);
+    border-bottom:1px solid var(--line);
+  }
+  .tabs button{
+    border:none; background:transparent; padding:14px 6px; margin-right:28px;
+    font-size:13.5px; font-weight:600; color:var(--ink-faint);
+    border-bottom:3px solid transparent; transition:.15s;
+  }
+  .tabs button.active{ color:var(--ink); border-bottom-color:var(--accent-amber); }
+  .tabs button:hover{ color:var(--ink); }
+
+  main{ max-width:1080px; margin:0 auto; padding:40px 32px 80px; }
+  .view{ display:none; }
+  .view.active{ display:block; animation:fade .25s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ===== Hero ===== */
+  .hero{ margin-bottom:36px; }
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-teal); font-weight:600; margin-bottom:10px; }
+  .hero h1{ font-size:34px; font-weight:800; max-width:640px; }
+  .hero p{ color:var(--ink-soft); font-size:15px; max-width:560px; margin-top:10px; line-height:1.55; }
+
+  /* ===== Section label ===== */
+  .section-label{ display:flex; align-items:baseline; gap:14px; margin:38px 0 16px; }
+  .section-label h2{ font-size:15px; font-weight:700; white-space:nowrap; }
+  .section-label .hint{ font-size:12px; color:var(--ink-faint); font-weight:500; white-space:nowrap; }
+  .section-label .rule{ flex:1; height:1px; background:var(--line); }
+
+  /* ===== Grid / guichês ===== */
+  .grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px,1fr)); gap:14px; }
+
+  a.guiche{ text-decoration:none; color:inherit; }
+
+  .guiche{
+    position:relative; background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); padding:18px 16px 16px; text-align:left;
+    display:flex; flex-direction:column; gap:8px; min-height:118px;
+    transition:.15s; box-shadow:var(--shadow);
+  }
+  .guiche:hover{ border-color:var(--ink); transform:translateY(-2px); box-shadow:0 4px 0 rgba(31,61,46,0.08); }
+  .guiche .num{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--accent-amber); font-weight:600; }
+  .guiche .title{ font-size:14.5px; font-weight:700; line-height:1.3; }
+  .guiche .desc{ font-size:12.5px; color:var(--ink-soft); line-height:1.4; }
+  .guiche .go{ margin-top:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-faint); }
+
+  /* marca de "sai do site" no canto */
+  .guiche[data-external]::after{
+    content:"↗";
+    position:absolute; top:12px; right:14px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px; color:var(--ink-faint);
+    opacity:.5; transition:.15s;
+  }
+  .guiche[data-external]:hover::after{ opacity:1; color:var(--accent-amber); }
+
+  /* Card de destaque do Balcão */
+  .balcao-highlight{
+    grid-column: 1 / -1;
+    background:linear-gradient(135deg, var(--ink) 0%, #124A2C 100%);
+    color:var(--white); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:space-between; gap:20px;
+    padding:22px 26px;
+  }
+  .balcao-highlight .left .num{ color:var(--accent-amber-soft); }
+  .balcao-highlight .title{ font-size:18px; }
+  .balcao-highlight .desc{ color:#C9D6CC; max-width:520px; }
+  .balcao-highlight .arrow{
+    font-family:'IBM Plex Mono',monospace; font-size:22px; flex-shrink:0;
+    width:44px; height:44px; border:1.5px solid rgba(255,255,255,.35); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ===== Balcão layout ===== */
+  .subtabs{ display:flex; gap:8px; margin-bottom:26px; flex-wrap:wrap; }
+  .subtabs button{
+    border:1.5px solid var(--line); background:var(--white); border-radius:999px;
+    padding:8px 16px; font-size:12.5px; font-weight:600; color:var(--ink-soft);
+  }
+  .subtabs button.active{ border-color:var(--ink); background:var(--ink); color:var(--white); }
+
+  .panel, .panel2{ display:none; }
+  .panel.active, .panel2.active{ display:block; animation:fade .2s ease; }
+
+  .cols{ display:grid; grid-template-columns:1.1fr 1fr; gap:28px; align-items:start; }
+
+  .box{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:22px; }
+  .box h3{ font-size:14px; margin-bottom:14px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:11.5px; font-weight:600; color:var(--ink-soft); margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em; }
+  .field select, .field input, .field textarea{
+    width:100%; border:1.5px solid var(--line); background:var(--white); border-radius:var(--radius-sm);
+    padding:10px 12px; font-family:inherit; font-size:13.5px; color:var(--ink);
+  }
+  .field textarea{ min-height:80px; resize:vertical; }
+  .field select:focus, .field input:focus, .field textarea:focus{ outline:2px solid var(--accent-teal); outline-offset:1px; border-color:var(--accent-teal); }
+
+  .btn{ border:none; border-radius:var(--radius-sm); padding:11px 20px; font-size:13px; font-weight:700; }
+  .btn-primary{ background:var(--ink); color:var(--white); }
+  .btn-primary:hover{ background:#152C21; }
+  .btn-secondary{ background:transparent; border:1.5px solid var(--ink); color:var(--ink); }
+  .btn-ghost{ background:transparent; color:var(--ink-soft); text-decoration:underline; padding:6px 0; font-size:12.5px; font-weight:600; }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  /* Ticket */
+  .ticket{
+    position:relative; background:var(--white); border:1.5px dashed var(--ink);
+    border-radius:18px; padding:20px 18px; text-align:center; margin-bottom:16px;
+  }
+  .ticket .label{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); }
+  .ticket .number{ font-family:'IBM Plex Mono',monospace; font-size:38px; font-weight:700; color:var(--ink); margin:6px 0; }
+  .ticket .sector{ font-size:13px; color:var(--ink-soft); font-weight:600; }
+  .ticket .meta{ display:flex; justify-content:center; gap:22px; margin-top:14px; padding-top:14px; border-top:1px dashed var(--line); }
+  .ticket .meta div{ text-align:center; }
+  .ticket .meta .mval{ font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:700; }
+  .ticket .meta .mlbl{ font-size:10px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.05em; margin-top:2px; }
+  .ticket::before, .ticket::after{
+    content:""; position:absolute; width:14px; height:14px; background:var(--paper);
+    border-radius:50%; top:50%; transform:translateY(-50%);
+  }
+  .ticket::before{ left:-7px; } .ticket::after{ right:-7px; }
+
+  .queue-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+  .queue-list li{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:10px 14px; font-size:13px;
+  }
+  .queue-list li .pos{ font-family:'IBM Plex Mono',monospace; font-weight:700; color:var(--accent-amber); width:26px; }
+  .queue-list li .who{ flex:1; font-weight:600; }
+  .queue-list li .sector-tag{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-faint); }
+
+  .now-calling{
+    background:var(--ink); color:var(--white); border-radius:var(--radius);
+    padding:18px; text-align:center; margin-bottom:16px;
+  }
+  .now-calling .lbl{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent-amber-soft); }
+  .now-calling .num{ font-family:'IBM Plex Mono',monospace; font-size:30px; font-weight:700; margin-top:4px; }
+  .now-calling .sub{ font-size:12px; color:#C9D6CC; margin-top:2px; }
+
+  /* Chamados */
+  .chamado{
+    background:var(--white); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 16px; margin-bottom:10px;
+  }
+  .chamado .top-row{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:6px; }
+  .chamado .id{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-faint); }
+  .chamado .subj{ font-size:13.5px; font-weight:700; margin-top:2px; }
+  .chamado .who{ font-size:11.5px; color:var(--ink-faint); margin-top:2px; }
+  .chamado .desc{ font-size:12.5px; color:var(--ink-soft); line-height:1.5; margin-top:6px; }
+  .badge{ font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:4px 9px; border-radius:999px; white-space:nowrap; }
+  .badge.aberto{ background:var(--accent-red-soft); color:var(--accent-red); }
+  .badge.andamento{ background:#FFFFFF; border:1.5px solid var(--ink); color:var(--ink); }
+  .badge.respondido{ background:var(--accent-teal); color:var(--white); }
+  .chamado .resposta{
+    margin-top:10px; padding:10px 12px; background:var(--paper); border-left:3px solid var(--accent-teal);
+    font-size:12.5px; color:var(--ink-soft); border-radius:0 var(--radius) var(--radius) 0;
+  }
+  .chamado .actions{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .chamado .actions select{ font-size:11.5px; padding:6px 8px; border:1.5px solid var(--line); border-radius:var(--radius-sm); background:var(--white); }
+  .chamado .actions button{ font-size:11.5px; padding:6px 12px; }
+
+  .empty{ text-align:center; padding:30px 10px; color:var(--ink-faint); font-size:13px; }
+  .empty .big{ font-family:'IBM Plex Mono',monospace; font-size:26px; margin-bottom:6px; opacity:.5; }
+
+  footer{ border-top:1px solid var(--line); padding:24px 32px; text-align:center; font-size:11.5px; color:var(--ink-faint); }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--white); padding:12px 20px; border-radius:var(--radius);
+    font-size:13px; font-weight:600; opacity:0; pointer-events:none; transition:.25s;
+    box-shadow:0 6px 18px rgba(0,0,0,.18); z-index:50;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* Modal de resposta */
+  dialog#modalResposta{
+    border:none; border-radius:var(--radius); padding:22px; width:min(440px, 92vw);
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+  }
+  dialog#modalResposta::backdrop{ background:rgba(11,61,36,.35); }
+  dialog#modalResposta h3{ margin-bottom:14px; font-size:15px; }
+  dialog#modalResposta textarea{
+    width:100%; min-height:110px; resize:vertical; font-family:inherit; font-size:13.5px;
+    border:1.5px solid var(--line); border-radius:var(--radius-sm); padding:10px 12px;
+  }
+  dialog#modalResposta menu{
+    display:flex; justify-content:flex-end; gap:10px; padding:0; margin:16px 0 0;
+  }
+
+  /* Responsivo */
+  @media (max-width:760px){
+    .cols{ grid-template-columns:1fr; }
+    .topbar{ padding:14px 18px; }
+    .brand .name{ font-size:13px; }
+    .tabs{ padding:0 18px; overflow-x:auto; }
+    .tabs button{ margin-right:20px; white-space:nowrap; }
+    main{ padding:28px 18px 60px; }
+    .hero h1{ font-size:26px; }
+    .hero p{ font-size:14px; }
+    .grid{ grid-template-columns:1fr 1fr; gap:10px; }
+    .balcao-highlight{ flex-direction:column; align-items:flex-start; gap:14px; padding:20px; }
+    .balcao-highlight .arrow{ align-self:flex-end; }
+    .subtabs{ overflow-x:auto; padding-bottom:2px; }
+    .subtabs button{ white-space:nowrap; }
+    .ticket .number{ font-size:30px; }
+  }
+  @media (max-width:480px){
+    .grid{ grid-template-columns:1fr; }
+    .role-switch button{ padding:8px 12px; font-size:11.5px; }
+    .brand .mark{ width:32px; height:32px; font-size:13px; }
+    .brand .name span{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="mark">IF</div>
+    <div class="name">Central do Estudante<span>IFTO · Campus Colinas</span></div>
+  </div>
+  <div class="role-switch">
+    <button id="btnRoleAluno" class="active">Sou aluno</button>
+    <button id="btnRoleServidor">Sou servidor</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-view="home">Início</button>
+  <button class="tab-btn" data-view="balcao">Balcão de Atendimento</button>
+</div>
+
+<main>
+
+  <!-- ===== HOME ===== -->
+  <section id="home" class="view active">
+    <div class="hero">
+      <div class="eyebrow">Campus Colinas · Hub de serviços</div>
+      <h1>Entre na fila virtual ou abra um chamado com a Coordenação de Registros</h1>
+      <p>Links diretos para os serviços do IFTO e um balcão virtual para quando você precisa de atendimento humano da Coordenação de Registros.</p>
+    </div>
+
+    <!--<div class="section-label">
+      <h2>Resolva sozinho</h2>
+      <span class="hint">abre em nova aba ↗</span>
+      <div class="rule"></div>
+    </div>-->
+
+    <div class="grid" id="gridAutoatendimento"></div>
+
+    <div class="section-label">
+      <h2>Precisa falar com alguém?</h2>
+      <span class="hint">fila virtual + chamados</span>
+      <div class="rule"></div>
+    </div>
+    <div class="grid" id="gridAtendimento"></div>
+  </section>
+
+  <!-- ===== BALCÃO ===== -->
+  <section id="balcao" class="view">
+    <div class="hero">
+      <div class="eyebrow">Atendimento assistido</div>
+      <h1 style="font-size:26px;">Balcão de Atendimento</h1>
+      <p>Entre na fila virtual da Coordenação ou abra um chamado.</p>
+    </div>
+
+    <!-- ALUNO -->
+    <div id="alunoBalcao">
+      <div class="subtabs">
+        <button class="sub-btn active" data-panel="fila">Fila de atendimento</button>
+        <button class="sub-btn" data-panel="meus">Meus chamados</button>
+      </div>
+
+      <div id="fila" class="panel active">
+        <div class="cols">
+          <div class="box">
+            <h3>Retirar senha</h3>
+            <div id="ticketArea"></div>
+            <div class="field">
+              <label>Em qual fila você quer entrar?</label>
+              <select id="setorSelect">
+                <option value="RA">Registros Acadêmicos</option>
+                <option value="MT">Matrícula</option>
+                <option value="AE">Assistência Estudantil</option>
+                <option value="SEI">Processos (SEI)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btnTirarSenha" style="width:100%;">Entrar na fila</button>
+          </div>
+          <div class="box">
+            <h3>Fila ao vivo — todos os setores</h3>
+            <ul class="queue-list" id="queuePreview"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="meus" class="panel">
+        <div class="cols">
+          <div class="box">
+            <h3>Abrir chamado</h3>
+            <div class="field">
+              <label>Categoria</label>
+              <select id="catSelect">
+                <option>Histórico escolar</option>
+                <option>Declaração de matrícula</option>
+                <option>Trancamento / Aproveitamento</option>
+                <option>Dúvida sobre requerimento</option>
+                <option>Outro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Assunto</label>
+              <input type="text" id="assuntoInput" placeholder="Ex: Preciso da declaração de matrícula">
+            </div>
+            <div class="field">
+              <label>Descrição</label>
+              <textarea id="descInput" placeholder="Descreva sua demanda..."></textarea>
+            </div>
+            <button class="btn btn-primary" id="btnAbrirChamado" style="width:100%;">Enviar chamado</button>
+          </div>
+          <div class="box">
+            <h3>Meus chamados</h3>
+            <div id="meusChamadosList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVIDOR -->
+    <div id="servidorBalcao" style="display:none;">
+      <div class="subtabs">
+        <button class="sub-btn2 active" data-panel2="painel">Painel do atendente</button>
+        <button class="sub-btn2" data-panel2="recebidos">Chamados recebidos</button>
+      </div>
+
+      <div id="painel" class="panel2 active">
+        <div class="cols">
+          <div class="box">
+            <h3>Atendimento</h3>
+            <div class="field">
+              <label>Setor que você atende</label>
+              <select id="setorAtendimento">
+                <option value="RA">Registros Acadêmicos</option>
+                <option value="MT">Matrícula</option>
+                <option value="AE">Assistência Estudantil</option>
+                <option value="SEI">Processos (SEI)</option>
+              </select>
+            </div>
+            <div id="nowCallingArea"></div>
+            <button class="btn btn-primary" id="btnChamarProximo" style="width:100%;">Chamar próximo do setor</button>
+            <div style="margin-top:10px;">
+              <button class="btn-ghost" id="btnEncerrar">Encerrar atendimento atual</button>
+            </div>
+          </div>
+          <div class="box">
+            <h3>Aguardando na fila (<span id="queueCount">0</span>)</h3>
+            <ul class="queue-list" id="queueFull"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div id="recebidos" class="panel2">
+        <div class="box">
+          <h3>Chamados de todos os alunos</h3>
+          <div id="allChamadosList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Central do Estudante · Coordenação de Registros · IFTO Campus Colinas. Senhas e chamados são processados pelo servidor via RabbitMQ.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="modalResposta">
+  <form method="dialog">
+    <h3 id="modalTitulo">Responder chamado</h3>
+    <textarea id="respostaInput" placeholder="Escreva a resposta para o aluno..."></textarea>
+    <menu>
+      <button value="cancel" class="btn btn-secondary">Cancelar</button>
+      <button value="ok" class="btn btn-primary">Enviar resposta</button>
+    </menu>
+  </form>
+</dialog>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ============================================================
+     SERVIÇOS (Home) — autoatendimento
+     ATENÇÃO: substitua as URLs vazias pelas reais do IFTO Colinas.
+     ============================================================ */
+  const SERVICOS = [
+    { num:'01', titulo:'Requerimentos',
+      desc:'Formulários de solicitações acadêmicas em geral.',
+      url:'', tipo:'link' },
+      //colocar o link aqui do formulario no url
+    { num:'02', titulo:'Matrículas',
+      desc:'Matrícula de ingressantes e renovação.',
+      url:'', tipo:'link' },
+    { num:'03', titulo:'SEI · Processos',
+      desc:'Abertura e acompanhamento de processos administrativos.',
+      url:'https://sei.ifto.edu.br', tipo:'link' },
+    { num:'04', titulo:'COLAE',
+      desc:'Comissão Local de Assistência Estudantil.',
+      url:'', tipo:'link' },
+    { num:'05', titulo:'Bolsa Permanência',
+      desc:'Programa de Bolsa Permanência — PBP.',
+      url:'', tipo:'link' },
+    { num:'06', titulo:'SUAP',
+      desc:'Sistema Unificado de Administração Pública',
+      url:'https://suap.ifto.edu.br/accounts/login/?next=/', tipo:'link' },
+    { num:'07', titulo:'Calendário Acadêmico',
+      desc:'Datas de matrícula, provas e períodos letivos.',
+      url:'https://portal.ifto.edu.br/colinas/centrais-de-conteudos/documentos/calendarios-academicos/calendarios-escolares-academicos-2026', tipo:'link' },
+    { num:'08', titulo:'Biblioteca',
+      desc:'Acervo, renovação e reserva de livros.',
+      url:'https://biblioteca.ifto.edu.br/', tipo:'link' },
+  ];
+
+  const BALCAO_CARD = {
+    num:'◆', titulo:'Balcão de Atendimento',
+    desc:'Entre na fila virtual da Coordenação ou abra um chamado para dúvidas e casos que não se resolvem pelos links acima.',
+    tipo:'interno', goto:'balcao'
+  };
+
+  const SECTORS = {
+    RA:'Registros Acadêmicos',
+    MT:'Matrícula',
+    AE:'Assistência Estudantil',
+    SEI:'Processos (SEI)'
+  };
+
+  /* ============================================================
+     STATE — vem do servidor (GET /api/estado). Nada fica no navegador.
+     ============================================================ */
+  let state = { queue:[], calling:null, myTicket:null, pendentes:0, chamados:[] };
+  let ultimoJSON = '';
+  let offline = false;
+
+  /* ============================================================
+     HELPERS
+     ============================================================ */
+  const $  = (sel, ctx=document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+  function toast(msg){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._h);
+    t._h = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function esc(str){
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[m]));
+  }
+
+  /* ---------- Comunicação com a API (producer) ---------- */
+  async function api(path, body){
+    const opts = body === undefined
+      ? {}
+      : { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) };
+    const r = await fetch(path, opts);
+    const data = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(data.erro || 'Erro ao falar com o servidor.');
+    return data;
+  }
+
+  /* Busca o estado; só re-renderiza se algo mudou (evita fechar selects abertos) */
+  async function atualizar(){
+    try{
+      const novo = await api('/api/estado');
+      if(offline){ offline = false; toast('Conexão restabelecida.'); }
+      const json = JSON.stringify(novo);
+      if(json === ultimoJSON) return;
+      const eraChamada = !!(state.calling && state.calling.mine);
+      ultimoJSON = json;
+      state = novo;
+      if(state.calling && state.calling.mine && !eraChamada){
+        toast('Sua senha ' + state.calling.numero + ' foi chamada!');
+        if(window.Notification && Notification.permission === 'granted'){
+          new Notification('Sua senha foi chamada!', { body: state.calling.numero });
+        }
+      }
+      renderAll();
+    }catch(e){
+      if(!offline){ offline = true; toast('Sem conexão com o servidor.'); }
+    }
+  }
+
+  /* Executa uma ação e atualiza a tela; erros viram toast */
+  async function acao(fn, msgOk){
+    try{
+      const res = await fn();
+      if(msgOk) toast(typeof msgOk === 'function' ? msgOk(res) : msgOk);
+      await atualizar();
+      return res;
+    }catch(e){
+      toast(e.message);
+      return null;
+    }
+  }
+
+  /* ============================================================
+     RENDER — HOME (autoatendimento + balcão)
+     ============================================================ */
+  function cardLink(s){
+    const semLink = !s.url;
+    return `
+      <a class="guiche" data-external ${semLink ? 'data-sem-link' : ''}
+         href="${semLink ? '#' : esc(s.url)}" ${semLink ? '' : 'target="_blank" rel="noopener noreferrer"'}
+         aria-label="${esc(s.titulo)}${semLink ? '' : ' — abre em nova aba'}">
+        <div class="num mono">${esc(s.num)}</div>
+        <div class="title">${esc(s.titulo)}</div>
+        <div class="desc">${esc(s.desc)}</div>
+        <div class="go mono">abrir ↗</div>
+      </a>`;
+  }
+
+  function cardBalcao(){
+    return `
+      <button class="guiche balcao-highlight" data-goto="balcao"
+              aria-label="Ir para o Balcão de Atendimento">
+        <div class="left">
+          <div class="num mono">${BALCAO_CARD.num} NOVO</div>
+          <div class="title">${esc(BALCAO_CARD.titulo)}</div>
+          <div class="desc">${esc(BALCAO_CARD.desc)}</div>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+      </button>`;
+  }
+
+  function renderHome(){
+    $('#gridAutoatendimento').innerHTML = SERVICOS
+      .filter(s => s.tipo === 'link')
+      .map(cardLink).join('');
+    $$('[data-sem-link]').forEach(a => a.addEventListener('click', ev => {
+      ev.preventDefault();
+      toast('Link ainda não configurado.');
+    }));
+
+    $('#gridAtendimento').innerHTML = cardBalcao();
+    const btn = $('[data-goto="balcao"]');
+    if(btn) btn.addEventListener('click', () => switchView('balcao'));
+  }
+
+  /* ============================================================
+     NAVEGAÇÃO
+     ============================================================ */
+  function switchView(viewId){
+    $$('.tab-btn').forEach(x => x.classList.toggle('active', x.dataset.view === viewId));
+    $$('.view').forEach(v => v.classList.toggle('active', v.id === viewId));
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }
+
+  $$('.tab-btn').forEach(b => {
+    b.addEventListener('click', () => switchView(b.dataset.view));
+  });
+
+  /* ============================================================
+     ROLE SWITCH
+     ============================================================ */
+  function setRole(r){
+    $('#btnRoleAluno').classList.toggle('active', r === 'aluno');
+    $('#btnRoleServidor').classList.toggle('active', r === 'servidor');
+    $('#alunoBalcao').style.display    = r === 'aluno'    ? 'block' : 'none';
+    $('#servidorBalcao').style.display = r === 'servidor' ? 'block' : 'none';
+  }
+  $('#btnRoleAluno').addEventListener('click', () => setRole('aluno'));
+  $('#btnRoleServidor').addEventListener('click', () => setRole('servidor'));
+
+  /* ============================================================
+     SUB-TABS
+     ============================================================ */
+  $$('.sub-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      $$('.sub-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      $$('#alunoBalcao .panel').forEach(p => p.classList.remove('active'));
+      $('#' + b.dataset.panel).classList.add('active');
+    });
+  });
+  $$('.sub-btn2').forEach(b => {
+    b.addEventListener('click', () => {
+      $$('.sub-btn2').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      $$('#servidorBalcao .panel2').forEach(p => p.classList.remove('active'));
+      $('#' + b.dataset.panel2).classList.add('active');
+    });
+  });
+
+  /* ============================================================
+     ALUNO — retirar senha  (POST /api/senhas -> publica no RabbitMQ)
+     ============================================================ */
+  $('#btnTirarSenha').addEventListener('click', () => {
+    if(state.myTicket){ toast('Você já está na fila.'); return; }
+    if(window.Notification && Notification.permission === 'default'){
+      Notification.requestPermission();
+    }
+    acao(() => api('/api/senhas', { setor: $('#setorSelect').value }),
+         r => 'Senha ' + r.numero + ' emitida.');
+  });
+
+  /* ============================================================
+     ALUNO — abrir chamado  (POST /api/chamados -> publica no RabbitMQ)
+     ============================================================ */
+  $('#btnAbrirChamado').addEventListener('click', async () => {
+    const assunto = $('#assuntoInput').value.trim();
+    const desc    = $('#descInput').value.trim();
+    if(!assunto){ toast('Preencha o assunto do chamado.'); return; }
+
+    const res = await acao(
+      () => api('/api/chamados', { categoria: $('#catSelect').value, assunto, desc }),
+      r => 'Chamado ' + r.id + ' enviado.'
+    );
+    if(res){
+      $('#assuntoInput').value = '';
+      $('#descInput').value = '';
+    }
+  });
+
+  /* ============================================================
+     SERVIDOR — chamar próximo (filtrado por setor) / encerrar
+     ============================================================ */
+  $('#btnChamarProximo').addEventListener('click', () => {
+    acao(() => api('/api/servidor/chamar', { setor: $('#setorAtendimento').value }));
+  });
+
+  $('#btnEncerrar').addEventListener('click', () => {
+    acao(() => api('/api/servidor/encerrar', {}), 'Atendimento encerrado.');
+  });
+
+  /* ============================================================
+     SERVIDOR — responder chamado (via <dialog>)
+     ============================================================ */
+  let chamadoEmResposta = null;
+
+  function abrirModalResposta(id){
+    const ch = state.chamados.find(c => c.id === id);
+    if(!ch) return;
+    chamadoEmResposta = ch;
+    $('#modalTitulo').textContent = 'Responder ' + ch.id + ' · ' + ch.assunto;
+    $('#respostaInput').value = ch.resposta || '';
+    $('#modalResposta').showModal();
+  }
+
+  $('#modalResposta').addEventListener('close', (e) => {
+    const dlg = e.target;
+    const alvo = chamadoEmResposta;
+    chamadoEmResposta = null;
+    if(dlg.returnValue === 'ok' && alvo){
+      const texto = $('#respostaInput').value.trim();
+      acao(() => api('/api/servidor/chamados/' + encodeURIComponent(alvo.id) + '/resposta', { texto }),
+           'Resposta enviada para ' + alvo.id + '.');
+    }
+  });
+
+  /* ============================================================
+     RENDER — Ticket do aluno
+     ============================================================ */
+  function renderTicketArea(){
+    const el = $('#ticketArea');
+    const t = state.myTicket;
+    if(!t){
+      el.innerHTML = '<div class="empty"><div class="big mono">···</div>Você ainda não retirou uma senha.</div>';
+      $('#btnTirarSenha').disabled = false;
+      return;
+    }
+    $('#btnTirarSenha').disabled = true;
+
+    const pos = state.queue.findIndex(q => q.id === t.id);
+    const beingCalled = !!(state.calling && state.calling.id === t.id);
+    const pendente = !t.confirmada;
+    const wait = beingCalled || pos === -1 ? 0 : (pos + 1) * 3;
+
+    el.innerHTML = `
+      <div class="ticket">
+        <div class="label">Sua senha</div>
+        <div class="number">${esc(t.numero)}</div>
+        <div class="sector">${esc(SECTORS[t.setor])}</div>
+        <div class="meta">
+          <div>
+            <div class="mval">${beingCalled ? 'Agora' : (pendente || pos === -1 ? '…' : pos + 1)}</div>
+            <div class="mlbl">Posição</div>
+          </div>
+          <div>
+            <div class="mval">${beingCalled ? '0' : (pendente ? '…' : wait)}<span style="font-size:11px;">min</span></div>
+            <div class="mlbl">Espera est.</div>
+          </div>
+        </div>
+      </div>
+      ${beingCalled
+        ? '<div class="empty" style="color:var(--accent-teal); font-weight:700;">Sua vez chegou — você está sendo atendido(a).</div>'
+        : (pendente ? '<div class="empty">Senha na fila de mensagens, aguardando processamento…</div>' : '')}
+    `;
+  }
+
+  /* ============================================================
+     RENDER — Fila (linhas)
+     ============================================================ */
+  function queueRow(q){
+    return `<li style="${q.mine ? 'border-color:var(--ink); background:var(--accent-amber-soft);' : ''}">
+      <span class="pos mono">${esc(q.setor)}</span>
+      <span class="who">${esc(q.nome)}${q.mine ? ' (você)' : ''}</span>
+      <span class="sector-tag mono">${esc(q.numero)}</span>
+    </li>`;
+  }
+
+  function pendentesAviso(){
+    return state.pendentes > 0
+      ? `<div class="empty">${state.pendentes} pedido(s) aguardando processamento…</div>`
+      : '';
+  }
+
+  function renderQueuePreview(){
+    const el = $('#queuePreview');
+    if(state.queue.length === 0){
+      el.innerHTML = '<div class="empty">Fila vazia no momento.</div>' + pendentesAviso();
+      return;
+    }
+    el.innerHTML = state.queue.map(queueRow).join('') + pendentesAviso();
+  }
+
+  /* ============================================================
+     RENDER — Meus chamados (aluno)
+     ============================================================ */
+  function badgeLabel(s){
+    return s === 'aberto' ? 'Aberto'
+         : s === 'andamento' ? 'Em andamento'
+         : 'Respondido';
+  }
+
+  function renderMeusChamados(){
+    const el = $('#meusChamadosList');
+    const mine = state.chamados.filter(c => c.mine);
+    if(mine.length === 0){
+      el.innerHTML = '<div class="empty"><div class="big mono">◇</div>Nenhum chamado aberto ainda.</div>';
+      return;
+    }
+    el.innerHTML = mine.map(c => `
+      <div class="chamado">
+        <div class="top-row">
+          <div>
+            <div class="id mono">${esc(c.id)} · ${esc(c.categoria)}</div>
+            <div class="subj">${esc(c.assunto)}</div>
+          </div>
+          <span class="badge ${c.status}">${badgeLabel(c.status)}</span>
+        </div>
+        <div class="desc">${esc(c.desc)}</div>
+        ${c.resposta ? `<div class="resposta">${esc(c.resposta)}</div>` : ''}
+      </div>
+    `).join('');
+  }
+
+  /* ============================================================
+     RENDER — Painel do servidor
+     ============================================================ */
+  function renderServidorPainel(){
+    const nc = $('#nowCallingArea');
+    if(state.calling){
+      nc.innerHTML = `<div class="now-calling">
+        <div class="lbl">Chamando agora</div>
+        <div class="num">${esc(state.calling.numero)}</div>
+        <div class="sub">${esc(state.calling.nome)} · ${esc(SECTORS[state.calling.setor])}</div>
+      </div>`;
+    }else{
+      nc.innerHTML = `<div class="empty" style="margin-bottom:14px;">
+        <div class="big mono">—</div>Nenhuma senha sendo atendida.
+      </div>`;
+    }
+
+    $('#queueCount').textContent = state.queue.length;
+    $('#queueFull').innerHTML = (state.queue.length === 0
+      ? '<div class="empty">Fila vazia.</div>'
+      : state.queue.map(queueRow).join('')) + pendentesAviso();
+  }
+
+  /* ============================================================
+     RENDER — Chamados (servidor)
+     ============================================================ */
+  function chamadoCardServidor(c){
+    return `
+      <div class="chamado" data-id="${esc(c.id)}">
+        <div class="top-row">
+          <div>
+            <div class="id mono">${esc(c.id)} · ${esc(c.categoria)}</div>
+            <div class="subj">${esc(c.assunto)}</div>
+            <div class="who">${esc(c.aluno)}${c.processado_por ? ' · triado por ' + esc(c.processado_por) : ' · aguardando triagem'}</div>
+          </div>
+          <span class="badge ${c.status}">${badgeLabel(c.status)}</span>
+        </div>
+        <div class="desc">${esc(c.desc)}</div>
+        ${c.resposta ? `<div class="resposta">${esc(c.resposta)}</div>` : ''}
+        <div class="actions">
+          <select class="status-select" aria-label="Status do chamado ${esc(c.id)}">
+            <option value="aberto"     ${c.status === 'aberto'     ? 'selected' : ''}>Aberto</option>
+            <option value="andamento"  ${c.status === 'andamento'  ? 'selected' : ''}>Em andamento</option>
+            <option value="respondido" ${c.status === 'respondido' ? 'selected' : ''}>Respondido</option>
+          </select>
+          <button class="btn btn-secondary btn-responder">Responder</button>
+        </div>
+      </div>`;
+  }
+
+  function bindChamadoActions(root){
+    $$('.chamado', root).forEach(card => {
+      const id = card.dataset.id;
+      const select = $('.status-select', card);
+      const btn    = $('.btn-responder', card);
+
+      if(select){
+        select.addEventListener('change', () => {
+          acao(() => api('/api/servidor/chamados/' + encodeURIComponent(id) + '/status',
+                         { status: select.value }));
+        });
+      }
+      if(btn){
+        btn.addEventListener('click', () => abrirModalResposta(id));
+      }
+    });
+  }
+
+  function renderAllChamados(){
+    const el = $('#allChamadosList');
+    if(state.chamados.length === 0){
+      el.innerHTML = '<div class="empty">Nenhum chamado recebido.</div>';
+      return;
+    }
+    el.innerHTML = state.chamados.map(chamadoCardServidor).join('');
+    bindChamadoActions(el);
+  }
+
+  /* ============================================================
+     RENDER ALL
+     ============================================================ */
+  function renderAll(){
+    renderTicketArea();
+    renderQueuePreview();
+    renderMeusChamados();
+    renderServidorPainel();
+    renderAllChamados();
+  }
+
+  /* ============================================================
+     INIT
+     ============================================================ */
+  renderHome();
+  renderAll();
+  atualizar();
+  setInterval(atualizar, 2000);   // "fila ao vivo": consulta o servidor a cada 2s
+
+})();
+</script>
+</body>
+</html>
