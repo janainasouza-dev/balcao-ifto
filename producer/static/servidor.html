@@ -581,6 +581,11 @@
   }
 
   function renderPainel(){
+    // mostra quantas senhas aguardam em cada setor, para não chamar um setor vazio
+    $$('#setorAtendimento option').forEach(opt => {
+      const n = state.queue.filter(q => q.setor === opt.value).length;
+      opt.textContent = SECTORS[opt.value] + ' (' + n + ')';
+    });
     const nc = $('#nowCallingArea');
     if(state.calling){
       nc.innerHTML = `<div class="now-calling">

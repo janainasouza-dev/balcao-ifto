@@ -320,6 +320,17 @@ def tirar_senha():
     return jsonify(numero=numero), 201
 
 
+@app.post("/api/senhas/cancelar")
+def cancelar_senha():
+    """Libera o aluno: encerra a senha ativa dele (aguardando ou chamada)."""
+    with banco() as conn:
+        n = conn.execute("UPDATE senhas SET status = 'encerrada' WHERE aluno_id = ? "
+                         "AND status IN ('aguardando','chamada')", (g.aluno_id,)).rowcount
+    if n == 0:
+        return jsonify(erro="Você não tem senha ativa."), 404
+    return jsonify(ok=True)
+
+
 @app.post("/api/chamados")
 def abrir_chamado():
     dados = request.get_json(silent=True) or {}
@@ -398,7 +409,12 @@ def chamar_proximo():
         prox = conn.execute("SELECT * FROM senhas WHERE setor = ? AND confirmada = 1 "
                             "AND status = 'aguardando' ORDER BY id LIMIT 1", (setor,)).fetchone()
         if not prox:
-            return jsonify(erro=f"Ninguém aguardando no setor {SETORES[setor]}."), 404
+            outros = conn.execute("SELECT setor, COUNT(*) AS n FROM senhas WHERE confirmada = 1 "
+                                  "AND status = 'aguardando' GROUP BY setor ORDER BY setor").fetchall()
+            msg = f"Ninguém aguardando no setor {SETORES[setor]}."
+            if outros:
+                msg += " Aguardando em: " + ", ".join(f"{r['setor']} ({r['n']})" for r in outros) + "."
+            return jsonify(erro=msg), 404
         conn.execute("UPDATE senhas SET status = 'encerrada' WHERE status = 'chamada'")
         conn.execute("UPDATE senhas SET status = 'chamada' WHERE id = ?", (prox["id"],))
     return jsonify(numero=prox["numero"])

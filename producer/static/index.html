@@ -663,7 +663,14 @@
       ${beingCalled
         ? '<div class="empty" style="color:var(--accent-teal); font-weight:700;">Sua vez chegou — você está sendo atendido(a).</div>'
         : (pendente ? '<div class="empty">Senha na fila de mensagens, aguardando processamento…</div>' : '')}
+      <div style="margin-top:12px;">
+        <button class="btn-ghost" id="btnCancelarSenha">Cancelar minha senha</button>
+      </div>
     `;
+    $('#btnCancelarSenha').addEventListener('click', () => {
+      if(!confirm('Cancelar sua senha e sair da fila?')) return;
+      acao(() => api('/api/senhas/cancelar', {}), 'Senha cancelada.');
+    });
   }
 
   /* ============================================================
