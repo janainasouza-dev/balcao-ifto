@@ -295,10 +295,6 @@
     <div class="mark">IF</div>
     <div class="name">Central do Estudante<span>IFTO · Campus Colinas</span></div>
   </div>
-  <div class="role-switch">
-    <button id="btnRoleAluno" class="active">Sou aluno</button>
-    <button id="btnRoleServidor">Sou servidor</button>
-  </div>
 </div>
 
 <div class="tabs">
@@ -401,64 +397,14 @@
         </div>
       </div>
     </div>
-
-    <!-- SERVIDOR -->
-    <div id="servidorBalcao" style="display:none;">
-      <div class="subtabs">
-        <button class="sub-btn2 active" data-panel2="painel">Painel do atendente</button>
-        <button class="sub-btn2" data-panel2="recebidos">Chamados recebidos</button>
-      </div>
-
-      <div id="painel" class="panel2 active">
-        <div class="cols">
-          <div class="box">
-            <h3>Atendimento</h3>
-            <div class="field">
-              <label>Setor que você atende</label>
-              <select id="setorAtendimento">
-                <option value="RA">Registros Acadêmicos</option>
-                <option value="MT">Matrícula</option>
-                <option value="AE">Assistência Estudantil</option>
-                <option value="SEI">Processos (SEI)</option>
-              </select>
-            </div>
-            <div id="nowCallingArea"></div>
-            <button class="btn btn-primary" id="btnChamarProximo" style="width:100%;">Chamar próximo do setor</button>
-            <div style="margin-top:10px;">
-              <button class="btn-ghost" id="btnEncerrar">Encerrar atendimento atual</button>
-            </div>
-          </div>
-          <div class="box">
-            <h3>Aguardando na fila (<span id="queueCount">0</span>)</h3>
-            <ul class="queue-list" id="queueFull"></ul>
-          </div>
-        </div>
-      </div>
-
-      <div id="recebidos" class="panel2">
-        <div class="box">
-          <h3>Chamados de todos os alunos</h3>
-          <div id="allChamadosList"></div>
-        </div>
-      </div>
-    </div>
   </section>
 
 </main>
 
-<footer>Central do Estudante · Coordenação de Registros · IFTO Campus Colinas. Senhas e chamados são processados pelo servidor via RabbitMQ.</footer>
+<footer>Central do Estudante · Coordenação de Registros · IFTO Campus Colinas. Senhas e chamados são processados pelo servidor via RabbitMQ. <a href="/servidor" style="color:inherit;">Área do servidor</a></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<dialog id="modalResposta">
-  <form method="dialog">
-    <h3 id="modalTitulo">Responder chamado</h3>
-    <textarea id="respostaInput" placeholder="Escreva a resposta para o aluno..."></textarea>
-    <menu>
-      <button value="cancel" class="btn btn-secondary">Cancelar</button>
-      <button value="ok" class="btn btn-primary">Enviar resposta</button>
-    </menu>
-  </form>
-</dialog>
+
 
 <script>
 (function(){
@@ -639,18 +585,6 @@
   });
 
   /* ============================================================
-     ROLE SWITCH
-     ============================================================ */
-  function setRole(r){
-    $('#btnRoleAluno').classList.toggle('active', r === 'aluno');
-    $('#btnRoleServidor').classList.toggle('active', r === 'servidor');
-    $('#alunoBalcao').style.display    = r === 'aluno'    ? 'block' : 'none';
-    $('#servidorBalcao').style.display = r === 'servidor' ? 'block' : 'none';
-  }
-  $('#btnRoleAluno').addEventListener('click', () => setRole('aluno'));
-  $('#btnRoleServidor').addEventListener('click', () => setRole('servidor'));
-
-  /* ============================================================
      SUB-TABS
      ============================================================ */
   $$('.sub-btn').forEach(b => {
@@ -659,14 +593,6 @@
       b.classList.add('active');
       $$('#alunoBalcao .panel').forEach(p => p.classList.remove('active'));
       $('#' + b.dataset.panel).classList.add('active');
-    });
-  });
-  $$('.sub-btn2').forEach(b => {
-    b.addEventListener('click', () => {
-      $$('.sub-btn2').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      $$('#servidorBalcao .panel2').forEach(p => p.classList.remove('active'));
-      $('#' + b.dataset.panel2).classList.add('active');
     });
   });
 
@@ -692,47 +618,11 @@
 
     const res = await acao(
       () => api('/api/chamados', { categoria: $('#catSelect').value, assunto, desc }),
-      r => 'Chamado ' + r.id + ' enviado.'
+      r => 'Chamado ' + r.codigo + ' enviado.'
     );
     if(res){
       $('#assuntoInput').value = '';
       $('#descInput').value = '';
-    }
-  });
-
-  /* ============================================================
-     SERVIDOR — chamar próximo (filtrado por setor) / encerrar
-     ============================================================ */
-  $('#btnChamarProximo').addEventListener('click', () => {
-    acao(() => api('/api/servidor/chamar', { setor: $('#setorAtendimento').value }));
-  });
-
-  $('#btnEncerrar').addEventListener('click', () => {
-    acao(() => api('/api/servidor/encerrar', {}), 'Atendimento encerrado.');
-  });
-
-  /* ============================================================
-     SERVIDOR — responder chamado (via <dialog>)
-     ============================================================ */
-  let chamadoEmResposta = null;
-
-  function abrirModalResposta(id){
-    const ch = state.chamados.find(c => c.id === id);
-    if(!ch) return;
-    chamadoEmResposta = ch;
-    $('#modalTitulo').textContent = 'Responder ' + ch.id + ' · ' + ch.assunto;
-    $('#respostaInput').value = ch.resposta || '';
-    $('#modalResposta').showModal();
-  }
-
-  $('#modalResposta').addEventListener('close', (e) => {
-    const dlg = e.target;
-    const alvo = chamadoEmResposta;
-    chamadoEmResposta = null;
-    if(dlg.returnValue === 'ok' && alvo){
-      const texto = $('#respostaInput').value.trim();
-      acao(() => api('/api/servidor/chamados/' + encodeURIComponent(alvo.id) + '/resposta', { texto }),
-           'Resposta enviada para ' + alvo.id + '.');
     }
   });
 
@@ -822,7 +712,7 @@
       <div class="chamado">
         <div class="top-row">
           <div>
-            <div class="id mono">${esc(c.id)} · ${esc(c.categoria)}</div>
+            <div class="id mono">${esc(c.codigo)} · ${esc(c.categoria)}</div>
             <div class="subj">${esc(c.assunto)}</div>
           </div>
           <span class="badge ${c.status}">${badgeLabel(c.status)}</span>
@@ -834,92 +724,12 @@
   }
 
   /* ============================================================
-     RENDER — Painel do servidor
-     ============================================================ */
-  function renderServidorPainel(){
-    const nc = $('#nowCallingArea');
-    if(state.calling){
-      nc.innerHTML = `<div class="now-calling">
-        <div class="lbl">Chamando agora</div>
-        <div class="num">${esc(state.calling.numero)}</div>
-        <div class="sub">${esc(state.calling.nome)} · ${esc(SECTORS[state.calling.setor])}</div>
-      </div>`;
-    }else{
-      nc.innerHTML = `<div class="empty" style="margin-bottom:14px;">
-        <div class="big mono">—</div>Nenhuma senha sendo atendida.
-      </div>`;
-    }
-
-    $('#queueCount').textContent = state.queue.length;
-    $('#queueFull').innerHTML = (state.queue.length === 0
-      ? '<div class="empty">Fila vazia.</div>'
-      : state.queue.map(queueRow).join('')) + pendentesAviso();
-  }
-
-  /* ============================================================
-     RENDER — Chamados (servidor)
-     ============================================================ */
-  function chamadoCardServidor(c){
-    return `
-      <div class="chamado" data-id="${esc(c.id)}">
-        <div class="top-row">
-          <div>
-            <div class="id mono">${esc(c.id)} · ${esc(c.categoria)}</div>
-            <div class="subj">${esc(c.assunto)}</div>
-            <div class="who">${esc(c.aluno)}${c.processado_por ? ' · triado por ' + esc(c.processado_por) : ' · aguardando triagem'}</div>
-          </div>
-          <span class="badge ${c.status}">${badgeLabel(c.status)}</span>
-        </div>
-        <div class="desc">${esc(c.desc)}</div>
-        ${c.resposta ? `<div class="resposta">${esc(c.resposta)}</div>` : ''}
-        <div class="actions">
-          <select class="status-select" aria-label="Status do chamado ${esc(c.id)}">
-            <option value="aberto"     ${c.status === 'aberto'     ? 'selected' : ''}>Aberto</option>
-            <option value="andamento"  ${c.status === 'andamento'  ? 'selected' : ''}>Em andamento</option>
-            <option value="respondido" ${c.status === 'respondido' ? 'selected' : ''}>Respondido</option>
-          </select>
-          <button class="btn btn-secondary btn-responder">Responder</button>
-        </div>
-      </div>`;
-  }
-
-  function bindChamadoActions(root){
-    $$('.chamado', root).forEach(card => {
-      const id = card.dataset.id;
-      const select = $('.status-select', card);
-      const btn    = $('.btn-responder', card);
-
-      if(select){
-        select.addEventListener('change', () => {
-          acao(() => api('/api/servidor/chamados/' + encodeURIComponent(id) + '/status',
-                         { status: select.value }));
-        });
-      }
-      if(btn){
-        btn.addEventListener('click', () => abrirModalResposta(id));
-      }
-    });
-  }
-
-  function renderAllChamados(){
-    const el = $('#allChamadosList');
-    if(state.chamados.length === 0){
-      el.innerHTML = '<div class="empty">Nenhum chamado recebido.</div>';
-      return;
-    }
-    el.innerHTML = state.chamados.map(chamadoCardServidor).join('');
-    bindChamadoActions(el);
-  }
-
-  /* ============================================================
      RENDER ALL
      ============================================================ */
   function renderAll(){
     renderTicketArea();
     renderQueuePreview();
     renderMeusChamados();
-    renderServidorPainel();
-    renderAllChamados();
   }
 
   /* ============================================================

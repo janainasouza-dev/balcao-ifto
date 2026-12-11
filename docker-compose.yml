@@ -6,6 +6,8 @@ services:
       RABBITMQ_DEFAULT_PASS: balcao123
     ports:
       - "15672:15672"   # painel de gerenciamento (usuário: balcao / senha: balcao123)
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq   # filas e mensagens sobrevivem a reinícios
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
@@ -16,11 +18,17 @@ services:
   producer:
     build: ./producer
     ports:
-      - "5000:5000"     # hub + API
+      - "5000:5000"     # hub do aluno (/) e painel do servidor (/servidor)
     environment:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USER: balcao
       RABBITMQ_PASS: balcao123
+      DB_PATH: /data/balcao.db
+      # Senha do painel do atendente. Troque definindo SERVIDOR_SENHA num arquivo .env
+      SERVIDOR_SENHA: ${SERVIDOR_SENHA:-ifto2026}
+      SECRET_KEY: ${SECRET_KEY:-troque-esta-chave-por-uma-bem-longa}
+    volumes:
+      - producer_data:/data               # banco SQLite persistente
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -36,3 +44,7 @@ services:
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  rabbitmq_data:
+  producer_data:
